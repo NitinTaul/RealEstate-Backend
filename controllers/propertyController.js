@@ -1,19 +1,19 @@
-const Property = require("../models/Property");
+const propertyService = require("../services/propertyService");
 
-//Get all properties
+// 🏠 Get all properties
 exports.getProperties = async (req, res) => {
   try {
-    const properties = await Property.find();
+    const properties = await propertyService.getAll();
     res.json(properties);
   } catch (err) {
     res.status(500).json({ message: "Server error" });
   }
 };
 
-// Get a single property by ID
+// 📍 Get single property
 exports.getProperty = async (req, res) => {
   try {
-    const property = await Property.findById(req.params.id);
+    const property = await propertyService.getById(req.params.id);
     if (!property) {
       return res.status(404).json({ message: "Property not found" });
     }
@@ -23,54 +23,23 @@ exports.getProperty = async (req, res) => {
   }
 };
 
-//Search properties by query, location, or bhk
+// 🔍 Search with filters
 exports.searchProperties = async (req, res) => {
   try {
-    const { query = "", location = "", bhk } = req.query;
-
-    let filter = {};
-
-    if (query) {
-      filter.$or = [
-        { title: { $regex: query, $options: "i" } },
-        { description: { $regex: query, $options: "i" } }
-      ];
-    }
-
-    if (location) {
-      filter.location = { $regex: location, $options: "i" };
-    }
-
-    if (bhk) {
-      filter.bhk = parseInt(bhk);
-    }
-
-    // Simple semantic logic: map "cyberhub" to "Gurgaon"
-    if (query.toLowerCase().includes("cyberhub")) {
-      filter.location = { $regex: "gurgaon", $options: "i" };
-    }
-
-    const results = await Property.find(filter);
+    const results = await propertyService.search(req.query);
     res.json(results);
   } catch (err) {
     res.status(500).json({ message: "Server error" });
   }
 };
 
-// Get recommendations (same location and bhk)
+// 🧠 Get property recommendations
 exports.getRecommendations = async (req, res) => {
   try {
-    const property = await Property.findById(req.params.id);
-    if (!property) {
+    const recommendations = await propertyService.getRecommendations(req.params.id);
+    if (!recommendations) {
       return res.status(404).json({ message: "Property not found" });
     }
-
-    const recommendations = await Property.find({
-      _id: { $ne: property._id },
-      location: property.location,
-      bhk: property.bhk
-    }).limit(3);
-
     res.json(recommendations);
   } catch (err) {
     res.status(500).json({ message: "Server error" });
