@@ -9,7 +9,7 @@ A mini backend service (Node.js + Express + MongoDB) that supports property list
 1. **Clone & install**
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/NitinTaul/RealEstate-Backend.git
 cd realestate-backend
 npm install
 ```
@@ -18,7 +18,7 @@ npm install
 
 ```env
 PORT=5000
-MONGO_URI=your_mongodb_connection_string
+MONGO_URI=mongodb+srv://nitin8097270813_db_user:8X0UWEgkG3aum106@cluster0.je9sixj.mongodb.net/realestateDB?retryWrites=true&w=majority&appName=Cluster0
 ```
 
 3. **(Optional) Seed sample data** (if you have a seed script `seed/seed.js`):
